@@ -88,7 +88,7 @@ static esp_err_t send_segment(const audio_upload_snapshot_t *snapshot, uint32_t 
         return ESP_FAIL;
     }
     char url[512];
-    length = snprintf(url, sizeof(url), "%s/v1/audio/slices", terminal_server_url());
+    length = snprintf(url, sizeof(url), "%s/v1/perceptions/audio", terminal_server_url());
     if (length < 0 || (size_t)length >= sizeof(url)) {
         fclose(audio);
         return ESP_ERR_INVALID_SIZE;

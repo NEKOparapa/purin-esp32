@@ -13,7 +13,7 @@
 
 ## 设备连接与信息采集
 
-配对后的设备通过后台任务接收连接器指令，报告录音状态，并按设置上传阅读进度。设备以 `recorder.state` 向 `POST /v1/perceptions` 提交录音器状态。上传音频需要在录音过程中用 BOOT 键确认片段。`PURIN_SERVER_URL` 填服务根地址，省略 `/v1`。
+配对后的设备通过后台任务接收连接器指令，报告录音状态，并按设置上传阅读进度。设备通过 `POST /v1/perceptions` 提交 `recorder.state` 录音器状态和 `reader.progress` 阅读进度感知事件。上传音频需要在录音过程中用 BOOT 键确认片段。`PURIN_SERVER_URL` 填服务根地址，省略 `/v1`。
 
 ### 主页连接器响应
 
@@ -37,7 +37,7 @@
 - 主页的「书架」以两列封面展示本机 TXT 和推送书籍。书名下方优先显示书签位置（TXT 的百分比或推送书的章节），未读时显示来源。点封面或书名即可阅读，书架没有内容时显示「书架为空」。将 UTF-8 编码的 `.txt` 文件复制到 SD 卡的 `Purin/Library/` 即可加入书架。TXT 支持 UTF-8 BOM 和 Windows 换行，长文件分段读取。
 - 正文按 480×800 竖屏排版，页眉显示当前篇名，页脚显示阅读进度。点正文两侧、横向滑动或按音量键均可翻页。点正文中央或页脚「工具」可翻页、切换推送书籍的章节或返回书架。收起工具后仍在原页。
 - 书签自动保存在设备中，重新打开书目会恢复阅读位置。Agent 书页显示章内页码，TXT 显示全书进度。Agent 工具继续使用每页 160 字的接口分页。
-- 开启「设置 → 信息采集 → 阅读进度上传」后，退出正文时会对比同一本书上次已上传或待上传的位置。位置变化时尝试向切片层发送阅读进度更新，断网后重试，离线期间按书保留最新待上传位置。上报包含书名和进度；TXT 使用文件内的字节位置，Agent 书目使用章节和屏幕页码。
+- 开启「设置 → 信息采集 → 阅读进度上传」后，退出正文时会对比同一本书上次已上传或待上传的位置。位置变化时尝试以 `reader.progress` 向 `POST /v1/perceptions` 发送阅读进度感知事件，断网后重试，离线期间按书保留最新待上传位置。上报包含书名和进度；TXT 使用文件内的字节位置，Agent 书目使用章节和屏幕页码。
 
 分页和音量键交互参考 [Metalio E-Ink 4 阅读器](https://github.com/CloudZao/Metalio-E-INK4/blob/d12f481f4a42420634bb56a928f3959a977367d4/README.md#113-reader-book)。
 
@@ -74,7 +74,7 @@ middleware/ogg_opus/      音频编码与容器，一个组件内按职责拆分
 
 middleware/recording_storage/ PCM 分段保存与顺序索引
   include/recording_writer.h
-  recording_writer.c     切片、周期同步、正常收尾与异常中止
+  recording_writer.c     分段、周期同步、正常收尾与异常中止
   recording_store.c      内部目录/文件命名、改名与索引提交
 
 middleware/qr_scanner/    MJPEG 灰度解码、1-bit 取景预览与二维码识别
@@ -109,7 +109,7 @@ recording_storage：改名 → 追加并同步顺序索引
 ```
 
 `main/recording/recorder.c` 只协调板级准备、启停、PCM 块传递、同步时机与页面状态，
-五分钟是应用传给存储模块的策略。它不做混音、不计算切片、不接触 Ogg 或文件路径。
+五分钟是应用传给存储模块的策略。它不做混音、不计算分段、不接触 Ogg 或文件路径。
 `audio_capture` 接收借用的麦克风句柄，独占其 start/read/stop；不依赖 board、SD 或页面。
 `recording_storage` 接收已挂载路径和 PCM，可独立用于其他采样来源或文件系统，
 不依赖 I2S、采集队列、UI 或 SD 挂载。编码器和容器可通过回调连接其他输出，
@@ -146,7 +146,7 @@ I2S0 使用从机 Philips 32-bit stereo RX，外置音频模块提供 16 kHz WS�
 
 采集任务与编码/写卡任务分开，约 2 秒 PCM 队列放在 PSRAM，任务栈使用内部 RAM。
 编码为 16 kHz 单声道、24 kbps CBR Opus、20 ms 帧，complexity 0，关闭 DTX/FEC。
-每段独立编码器并补偿编码延迟；以真实样本数切片，完整分段恰好 300 秒。
+每段独立编码器并补偿编码延迟；以真实样本数分段，完整分段恰好 300 秒。
 文件切换不停止采集；队列或 DMA 丢帧、持续 1 秒收不到输入时明确停止并报错。
 
 ```text
@@ -223,7 +223,7 @@ Wi-Fi 等待 IP 的超时为 30 秒，移动网络为 60 秒，单次 HTTP 操�
 HTTPS 使用 ESP-IDF 内置 CA 证书包验证主机证书，不跟随重定向；私有 CA 需自行加入证书包。
 未填写上传所需配置时显示「待配置上传」。
 
-每段以原始 Ogg 字节 `POST /v1/audio/slices`，包含 `Content-Type: audio/ogg`、`Content-Length` 及以下头：
+每段作为音频感知事件以原始 Ogg 字节 `POST /v1/perceptions/audio`，包含 `Content-Type: audio/ogg`、`Content-Length` 及以下头：
 
 | 请求头 | 内容 |
 | --- | --- |

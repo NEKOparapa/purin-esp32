@@ -165,21 +165,8 @@ static bool upload_update(const reading_update_t *update)
                  update->title, update->chapter, update->page, update->pages);
     }
     cJSON *body = cJSON_CreateObject();
-    cJSON *metadata = body ? cJSON_AddObjectToObject(body, "metadata") : NULL;
-    bool ok = metadata && cJSON_AddStringToObject(body, "event_id", update->event_id) &&
-              cJSON_AddStringToObject(body, "text", text) &&
-              cJSON_AddStringToObject(metadata, "kind", "reading_progress") &&
-              cJSON_AddStringToObject(metadata, "book_id", update->book_id) &&
-              cJSON_AddStringToObject(metadata, "title", update->title) &&
-              cJSON_AddStringToObject(metadata, "format", update->local ? "txt" : "agent") &&
-              cJSON_AddNumberToObject(metadata, "offset_bytes", update->offset) &&
-              cJSON_AddBoolToObject(metadata, "at_end", update->at_end);
-    if (ok) {
-        ok = update->local ? cJSON_AddNumberToObject(metadata, "total_bytes", update->total) != NULL :
-            cJSON_AddNumberToObject(metadata, "chapter", update->chapter) &&
-            cJSON_AddNumberToObject(metadata, "page", update->page) &&
-            cJSON_AddNumberToObject(metadata, "pages", update->pages);
-    }
+    bool ok = body && cJSON_AddStringToObject(body, "event_id", update->event_id) &&
+              cJSON_AddStringToObject(body, "state_key", "reader.progress");
     time_t when = update->occurred_at;
     struct tm utc;
     char stamp[24];
@@ -187,12 +174,25 @@ static bool upload_update(const reading_update_t *update)
         strftime(stamp, sizeof(stamp), "%Y-%m-%dT%H:%M:%SZ", &utc)) {
         ok = cJSON_AddStringToObject(body, "occurred_at", stamp) != NULL;
     }
+    cJSON *value = ok ? cJSON_AddObjectToObject(body, "value") : NULL;
+    ok = value && cJSON_AddStringToObject(value, "text", text) &&
+         cJSON_AddStringToObject(value, "book_id", update->book_id) &&
+         cJSON_AddStringToObject(value, "title", update->title) &&
+         cJSON_AddStringToObject(value, "format", update->local ? "txt" : "agent") &&
+         cJSON_AddNumberToObject(value, "offset_bytes", update->offset) &&
+         cJSON_AddBoolToObject(value, "at_end", update->at_end);
+    if (ok) {
+        ok = update->local ? cJSON_AddNumberToObject(value, "total_bytes", update->total) != NULL :
+            cJSON_AddNumberToObject(value, "chapter", update->chapter) &&
+            cJSON_AddNumberToObject(value, "page", update->page) &&
+            cJSON_AddNumberToObject(value, "pages", update->pages);
+    }
     cJSON *receipt = NULL;
     if (ok && terminal_network_acquire() == ESP_OK) {
         if (upload_enabled()) {
             char status[64];
             receipt = terminal_http_json_bounded(status, sizeof(status), HTTP_METHOD_POST,
-                                                 "/v1/slices", body, 202, 1024, NULL);
+                                                 "/v1/perceptions", body, 202, 1024, NULL);
         }
         terminal_network_release();
     }
