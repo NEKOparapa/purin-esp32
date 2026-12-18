@@ -283,7 +283,7 @@ void terminal_network_release(void)
 }
 
 // Called under the existing network lock after the selected interface has an IP address.
-static void sync_calendar_clock(void)
+static void sync_device_clock(void)
 {
     static int64_t next_attempt;
     int64_t now = esp_timer_get_time();
@@ -333,7 +333,7 @@ static void reconnect_wifi_on_boot(void *unused)
     (void)unused;
     xSemaphoreTake(network_lock, portMAX_DELAY);
     if (terminal_network_mode() == TERMINAL_NETWORK_WIFI && connect_selected() == ESP_OK) {
-        sync_calendar_clock();
+        sync_device_clock();
     }
     xSemaphoreGive(network_lock);
     vTaskDelete(NULL);
@@ -465,7 +465,7 @@ terminal_wifi_join_result_t terminal_wifi_join(const terminal_wifi_ap_t *ap, con
         atomic_store(&link_state, TERMINAL_LINK_CONNECTED);
         // The test connection can drop before automatic reconnect is re-enabled.
         if (!(xEventGroupGetBits(wifi_events) & WIFI_CONNECTED)) (void)esp_wifi_connect();
-        sync_calendar_clock();
+        sync_device_clock();
     } else {
         stop_wifi();
         // The old profile stays stored and is reconnected if the test fails.
@@ -505,7 +505,7 @@ esp_err_t terminal_network_select(terminal_network_mode_t mode)
     if (error == ESP_OK && mode != TERMINAL_NETWORK_OFF) {
         cellular_retry_at = 0; // An explicit tap also retries a failed connection.
         error = connect_selected();
-        if (error == ESP_OK) sync_calendar_clock();
+        if (error == ESP_OK) sync_device_clock();
     }
     xSemaphoreGive(network_lock);
     return error;
@@ -516,7 +516,7 @@ esp_err_t terminal_network_acquire_link(void)
     if (!network_lock) return ESP_ERR_INVALID_STATE;
     xSemaphoreTake(network_lock, portMAX_DELAY);
     esp_err_t error = connect_selected();
-    if (error == ESP_OK) sync_calendar_clock();
+    if (error == ESP_OK) sync_device_clock();
     else terminal_network_release();
     return error;
 }

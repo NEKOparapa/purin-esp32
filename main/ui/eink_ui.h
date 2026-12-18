@@ -29,7 +29,6 @@ lv_obj_t *eink_brand_mark(lv_obj_t *parent, int size);
 lv_obj_t *eink_divider(lv_obj_t *parent, int width);
 
 /* Bespoke 1-bit circular icon medallions (46x46) for the 2x2 Home Bento tiles */
-lv_obj_t *eink_icon_calendar(lv_obj_t *parent, bool on_dark_tile);
 lv_obj_t *eink_icon_reading(lv_obj_t *parent, bool on_dark_tile);
 lv_obj_t *eink_icon_settings(lv_obj_t *parent, bool on_dark_tile);
 

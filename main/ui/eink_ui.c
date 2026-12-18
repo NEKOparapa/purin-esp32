@@ -113,22 +113,6 @@ static lv_obj_t *make_shape(lv_obj_t *parent, int x, int y, int w, int h, int ra
     return s;
 }
 
-lv_obj_t *eink_icon_calendar(lv_obj_t *parent, bool on_dark_tile)
-{
-    lv_color_t fg, bg;
-    lv_obj_t *box = make_medallion(parent, on_dark_tile, &fg, &bg);
-    make_shape(box, 8, 2, 2, 5, 1, fg, fg, 0);
-    make_shape(box, 18, 2, 2, 5, 1, fg, fg, 0);
-    make_shape(box, 3, 5, 22, 20, 6, bg, fg, 2);
-    make_shape(box, 5, 7, 18, 5, 2, fg, fg, 0);
-    for (int r = 0; r < 2; ++r) {
-        for (int c = 0; c < 3; ++c) {
-            make_shape(box, 7 + c * 5, 15 + r * 5, 3, 3, LV_RADIUS_CIRCLE, fg, fg, 0);
-        }
-    }
-    return lv_obj_get_parent(box);
-}
-
 lv_obj_t *eink_icon_reading(lv_obj_t *parent, bool on_dark_tile)
 {
     lv_color_t fg, bg;

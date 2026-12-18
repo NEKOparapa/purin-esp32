@@ -8,7 +8,7 @@ idf_component_register(SRCS "app_main.c" "ui/eink_ui.c" "ui/home_screen.c" "ui/s
                             "agent/terminal_network.c" "agent/terminal_http.c" "agent/terminal_tools.c"
                             "agent/terminal_pairing.c"
                             "agent/terminal_service.c" "apps/device_apps.c" "apps/library.c" "apps/book_cover.c"
-                            "apps/reading_progress.c" "apps/day_schedule.c" "ui/schedule_screen.c"
+                            "apps/reading_progress.c" "apps/for_you.c" "ui/for_you_screen.c"
                             "apps/player.c" "ui/device_apps_screen.c" "ui/reader_screen.c" "ui/reader_layout.c"
                             "recording/recorder.c" "upload/audio_upload.c"
                        PRIV_REQUIRES board lvgl_port audio_capture recording_storage qr_scanner esp_timer

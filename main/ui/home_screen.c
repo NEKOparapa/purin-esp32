@@ -5,7 +5,7 @@
 #include "status_bar.h"
 #include "eink_ui.h"
 #include "reader_screen.h"
-#include "schedule_screen.h"
+#include "for_you_screen.h"
 #include "settings_screen.h"
 
 #include "lvgl.h"
@@ -60,10 +60,10 @@ static void add_rule(lv_obj_t *parent, lv_align_t anchor, int y)
     lv_obj_align(rule, anchor, 0, y);
 }
 
-static void open_schedule(lv_event_t *event)
+static void open_for_you(lv_event_t *event)
 {
     (void)event;
-    schedule_screen_open(home_scr);
+    for_you_screen_open(home_scr);
 }
 
 static void open_shelf(lv_event_t *event)
@@ -90,7 +90,7 @@ static void open_settings(lv_event_t *event)
 static void make_dock(lv_obj_t *parent)
 {
     static const struct { const char *label; home_glyph_t glyph; lv_event_cb_t open; } entries[] = {
-        {"日程", HOME_AGENDA, open_schedule},
+        {"为你", HOME_FOR_YOU, open_for_you},
         {"书架", HOME_BOOK, open_shelf}, {"设置", HOME_SETTINGS, open_settings},
     };
     lv_obj_t *dock = panel(parent);

@@ -10,7 +10,7 @@ enum { HOME_RULE_WIDTH = 2, HOME_MARGIN = 32 };
 void home_edge(lv_obj_t *obj, lv_border_side_t side);
 
 typedef enum {
-    HOME_AGENDA, HOME_BOOK, HOME_SETTINGS,
+    HOME_FOR_YOU, HOME_ARCHIVE, HOME_BOOK, HOME_SETTINGS,
     HOME_WAVE, HOME_PLAY, HOME_CARD, HOME_TIMER, HOME_ARROW, HOME_BACK, HOME_KEY
 } home_glyph_t;
 
