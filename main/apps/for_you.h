@@ -10,7 +10,7 @@ typedef enum { FEED_LIST, FEED_READ, FEED_ARCHIVE, FEED_RESTORE, FEED_PAUSE, FEE
 typedef struct {
     const char *id, *title, *summary;
     int version; // Positive for follow-ups, zero for files.
-    bool read, paused;
+    bool read, paused, enabled;
 } feed_row_t;
 
 typedef struct {

@@ -162,7 +162,7 @@ static void open_row(lv_event_t *e)
         request(FEED_READ, page.view, page.offset);
         return;
     }
-    const char *state = !page.enabled || row->paused ? "已暂停" : "正在跟进";
+    const char *state = !row->enabled || row->paused ? "已暂停" : "正在跟进";
     int length = asprintf(&doc.text, "%s\n\n%s\n\n下一步\n%s", state, row->title, row->summary);
     if (length < 0) doc.text = NULL;
     message = NULL;
@@ -233,7 +233,7 @@ static void render_document(void)
         action = row->paused ? FEED_RESUME : FEED_PAUSE;
         label = row->paused ? "恢复跟进" : "暂停跟进";
     }
-    if (!row->version || page.enabled) {
+    if (!row->version || row->enabled) {
         lv_obj_t *control = eink_outline_button(slot, label, eink_small_font(), 44, change,
                                                 (void *)(intptr_t)action);
         lv_obj_set_state(control, LV_STATE_DISABLED, pending);
@@ -286,7 +286,7 @@ static void render_row(lv_obj_t *rows, int index)
     lv_obj_set_style_pad_row(entry, 6, 0);
     lv_obj_set_flex_align(entry, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
     const char *type = row->read ? "资料" : "资料  ·  未读";
-    if (row->version) type = row->paused || !page.enabled ? "跟进  ·  已暂停" : "正在跟进";
+    if (row->version) type = row->paused || !row->enabled ? "跟进  ·  已暂停" : "正在跟进";
     preview(entry, type, eink_small_font(), 1);
     preview(entry, row->title, eink_body_font(), 1);
     preview(entry, row->summary, eink_small_font(), 2);

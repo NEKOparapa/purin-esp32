@@ -36,6 +36,7 @@ static bool parse_rows(feed_page_t *page, bool focus)
             row->version = number(item, "version");
             if (row->version < 1 || !state || (strcmp(state, "active") && strcmp(state, "paused"))) return false;
             row->paused = !strcmp(state, "paused");
+            row->enabled = page->enabled || cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(item, "standalone"));
         } else {
             const cJSON *read = cJSON_GetObjectItemCaseSensitive(item, "read");
             const cJSON *archive = cJSON_GetObjectItemCaseSensitive(item, "archived");
